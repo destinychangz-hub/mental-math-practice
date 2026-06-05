@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="แบบฝึกหัดจินตคณิตสำหรับเด็ก ใช้งานง่ายบน iPad และเปิดได้ทันทีจากไฟล์ index.html">
+  <title>แบบฝึกหัดจินตคณิต</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section id="setupScreen" class="screen active" aria-labelledby="appTitle">
+      <div class="top-bar">
+        <div>
+          <p class="eyebrow">ฝึกคิดเลขเร็วแบบสนุกและใจเย็น</p>
+          <h1 id="appTitle">แบบฝึกหัดจินตคณิต</h1>
+          <p class="hero-copy">เลือกด่าน กำหนดเวลา แล้วเริ่มฝึกทีละข้อด้วยปุ่มใหญ่สำหรับหน้าจอสัมผัส</p>
+        </div>
+        <div class="hero-side" aria-hidden="true">
+          <div class="mascot">
+            <span class="mascot-eye left"></span>
+            <span class="mascot-eye right"></span>
+            <span class="mascot-smile"></span>
+          </div>
+          <div class="math-bubble bubble-plus">+</div>
+          <div class="math-bubble bubble-times">×</div>
+        </div>
+        <button id="themeToggle" class="icon-button" type="button" aria-label="สลับโหมดสว่างหรือมืด" title="สลับโหมดสว่างหรือมืด">◐</button>
+      </div>
+
+      <div class="setup-grid">
+        <section class="panel level-panel">
+          <div class="section-heading">
+            <span class="section-mark">1</span>
+            <h2>เลือกด่านฝึก</h2>
+          </div>
+          <div id="levelGrid" class="level-grid" role="radiogroup" aria-label="ระดับแบบฝึกหัด"></div>
+        </section>
+
+        <section class="panel settings-panel">
+          <div class="section-heading">
+            <span class="section-mark">2</span>
+            <h2>ตั้งค่าการฝึก</h2>
+          </div>
+
+          <label class="field">
+            <span>จำนวนข้อ</span>
+            <input id="questionCount" type="number" min="5" max="100" step="5" value="50">
+          </label>
+
+          <fieldset class="field-group">
+            <legend>โหมดจับเวลา</legend>
+            <label class="radio-row">
+              <input type="radio" name="timerMode" value="normal" checked>
+              <span>โหมดปกติ: จับเวลารายข้อและเวลารวม</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="timerMode" value="limited">
+              <span>โหมดจำกัดเวลา</span>
+            </label>
+          </fieldset>
+
+          <label id="limitField" class="field hidden">
+            <span>เวลาที่ต้องการ</span>
+            <select id="timeLimit">
+              <option value="1">1 นาที</option>
+              <option value="3" selected>3 นาที</option>
+              <option value="5">5 นาที</option>
+              <option value="10">10 นาที</option>
+            </select>
+          </label>
+
+          <label class="toggle-row">
+            <input id="soundToggle" type="checkbox" checked>
+            <span>เปิดเสียงตอบถูก/ผิด</span>
+          </label>
+
+          <div id="bestPanel" class="best-panel" aria-live="polite"></div>
+          <button id="startButton" class="primary-button" type="button">เริ่มทำแบบฝึกหัด</button>
+        </section>
+      </div>
+    </section>
+
+    <section id="practiceScreen" class="screen" aria-labelledby="practiceTitle">
+      <div class="practice-header">
+        <div>
+          <p id="questionCounter" class="eyebrow">ข้อ 1 / 50</p>
+          <h2 id="practiceTitle">คิดให้ไว ตอบให้มั่นใจ</h2>
+        </div>
+        <div class="timer-strip" aria-live="polite">
+          <div>
+            <span>เวลาข้อนี้</span>
+            <strong id="questionTimer">00:00</strong>
+          </div>
+          <div>
+            <span>เวลารวม</span>
+            <strong id="totalTimer">00:00</strong>
+          </div>
+          <div id="remainingBox" class="hidden">
+            <span>เหลือเวลา</span>
+            <strong id="remainingTimer">00:00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="practice-layout">
+        <section class="question-panel">
+          <div class="question-helper" aria-hidden="true">
+            <span class="mini-mascot"></span>
+            <span class="helper-bubble">ลองคิดในใจก่อนตอบนะ</span>
+          </div>
+          <div id="levelBadge" class="level-badge">ด่าน 1</div>
+          <div id="questionText" class="question-text">3 + 5</div>
+          <div id="answerDisplay" class="answer-display" aria-label="คำตอบปัจจุบัน">0</div>
+          <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="keypad-panel" aria-label="แป้นตัวเลข">
+          <div class="keypad">
+            <button type="button" data-key="7">7</button>
+            <button type="button" data-key="8">8</button>
+            <button type="button" data-key="9">9</button>
+            <button type="button" data-action="backspace" aria-label="ลบทีละตัว">⌫</button>
+            <button type="button" data-key="4">4</button>
+            <button type="button" data-key="5">5</button>
+            <button type="button" data-key="6">6</button>
+            <button type="button" data-action="clear">ล้าง</button>
+            <button type="button" data-key="1">1</button>
+            <button type="button" data-key="2">2</button>
+            <button type="button" data-key="3">3</button>
+            <button type="button" data-key="-">-</button>
+            <button type="button" data-key="0" class="wide-key">0</button>
+            <button id="submitButton" type="button" data-action="submit" class="submit-key">ตอบ</button>
+          </div>
+          <div class="practice-actions">
+            <button id="pauseButton" type="button" class="secondary-button">พักก่อน</button>
+            <button id="quitButton" type="button" class="ghost-button">จบการฝึก</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="screen overlay-screen" aria-labelledby="pauseTitle">
+      <div class="modal">
+        <h2 id="pauseTitle">พักสักครู่</h2>
+        <p>ระบบหยุดเวลาข้อนี้และเวลารวมไว้แล้ว กลับมาฝึกต่อเมื่อพร้อมได้เลย</p>
+        <button id="resumeButton" type="button" class="primary-button">ฝึกต่อ</button>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen" aria-labelledby="resultTitle">
+      <div class="result-header">
+        <div>
+          <p class="eyebrow">สรุปผลการฝึก</p>
+          <h2 id="resultTitle">เก่งมาก วันนี้ทำได้ดีเลย</h2>
+        </div>
+        <div id="scoreCircle" class="score-circle">0%</div>
+      </div>
+
+      <div id="summaryGrid" class="summary-grid"></div>
+
+      <section class="panel">
+        <h3>ทบทวนข้อที่ตอบผิด</h3>
+        <div id="mistakeList" class="mistake-list"></div>
+      </section>
+
+      <div class="result-actions">
+        <button id="restartButton" type="button" class="primary-button">ฝึกด่านเดิมอีกครั้ง</button>
+        <button id="homeButton" type="button" class="secondary-button">กลับไปเลือกด่าน</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
